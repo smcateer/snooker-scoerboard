@@ -2,6 +2,8 @@
 
 A compact, stateful scoreboard for a game of snooker. Rather than showing just two totals, it shows the **balance of the frame**: who is at the table, what can still be scored, and when one player has moved beyond the other's reach.
 
+It's named in honour of [Peter Ebdon](https://en.wikipedia.org/wiki/Peter_Ebdon), who's famous for being one of the most analytical and methodological players in professional snooker.
+
 **[Open the scoreboard](https://smcateer.github.io/snooker-scoerboard/scorecard.html)** · [Site root](https://smcateer.github.io/snooker-scoerboard/)
 
 ## Design
