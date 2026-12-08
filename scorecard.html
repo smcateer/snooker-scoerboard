@@ -52,9 +52,9 @@ h1{font-size:20px;line-height:1.1;letter-spacing:.15em;font-weight:850;text-tran
 .fill.a{left:0;background:var(--a);box-shadow:inset 0 2px 0 #ffffff40}
 .fill.b{right:0;background:var(--b);box-shadow:inset 0 2px 0 #ffffff40}
 /* Exclusive next colour: face value shown, but not yet banked. */
-.provisional{position:absolute;top:0;bottom:0;opacity:.42;transition:width .18s ease;pointer-events:none}
-.provisional.a{background:var(--a)}
-.provisional.b{background:var(--b)}
+.guide{position:absolute;top:0;bottom:0;border-left:2px dashed currentColor;pointer-events:none;z-index:1}
+.guide.a{color:var(--a)}
+.guide.b{color:var(--b)}
 .marker{position:absolute;left:50%;top:-16px;height:128px;border-left:2px solid var(--accent);z-index:2;filter:drop-shadow(0 0 3px #d5fa5860);pointer-events:none}
 .marker::after{content:"";position:absolute;bottom:5px;width:14px;height:16px;background:var(--accent);clip-path:polygon(0 50%,100% 0,100% 100%)}
 .marker.a::after{left:-22px}
@@ -245,8 +245,8 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
           <div class="track" id="track">
             <div class="fill a" id="fill-a"></div>
             <div class="fill b" id="fill-b"></div>
-            <div class="provisional a" id="provisional-a" hidden></div>
-            <div class="provisional b" id="provisional-b" hidden></div>
+            <div class="guide a" id="guide-a" hidden></div>
+            <div class="guide b" id="guide-b" hidden></div>
           </div>
           <div class="marker a" id="marker" title="Exact midpoint of the maximum possible frame total"></div>
           <div class="score a active" id="score-panel-a">
@@ -526,20 +526,18 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
     $('domain').style.setProperty('--bar-width',fraction+'%');
     $('domain').style.setProperty('--bar-half',fraction/2+'%');
     const share=Math.max(s.total,1);
-    // Solid scores fill from the ends. When a red is potted, its following
-    // colour is an exclusive, provisional opportunity for the striker.
-    // The centre line and numerical gaps remain based on s.total/2.
+    // Solid scores fill from each end. After a red, mark the position
+    // 3.5 points further along the striker's score with a dashed guide.
+    // The original centre line and both gap readouts remain unchanged.
     const pctA=s.a/share,pctB=s.b/share;
     $('fill-a').style.width=(pctA*100)+'%';
     $('fill-b').style.width=(pctB*100)+'%';
     const pending=state.phase==='choice'&&s.edge>0;
-    const pendingWidth=s.edge/share*100;
-    $('provisional-a').hidden=!(pending&&state.striker===0);
-    $('provisional-b').hidden=!(pending&&state.striker===1);
-    $('provisional-a').style.left=pctA*100+'%';
-    $('provisional-a').style.width=(pending&&state.striker===0?pendingWidth:0)+'%';
-    $('provisional-b').style.right=pctB*100+'%';
-    $('provisional-b').style.width=(pending&&state.striker===1?pendingWidth:0)+'%';
+    const guideOffset=3.5/share*100;
+    $('guide-a').hidden=!(pending&&state.striker===0);
+    $('guide-b').hidden=!(pending&&state.striker===1);
+    $('guide-a').style.left=(pctA*100+guideOffset)+'%';
+    $('guide-b').style.right=(pctB*100+guideOffset)+'%';
     $('score-panel-a').classList.toggle('active',state.striker===0&&!state.done);
     $('score-panel-b').classList.toggle('active',state.striker===1&&!state.done);
     $('marker').classList.toggle('a',state.striker===0);$('marker').classList.toggle('b',state.striker===1);
