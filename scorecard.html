@@ -159,7 +159,7 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
   .app{padding:10px;gap:10px}
   .topbar{min-height:43px;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}
   .brand{flex:0 1 auto;min-width:0}
-  .brand img{width:clamp(108px,37vw,210px)}
+  .brand img{width:min(55vw,calc(100vw - 165px))}
   .tools{margin-left:auto;gap:6px;flex:none}
   .tool-long{display:none}
   .tool-short{display:inline}
@@ -195,7 +195,7 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
 }
 @media(max-width:385px){
   .tool{padding:5px 7px}
-  .brand img{width:clamp(100px,36vw,139px)}
+  .brand img{width:min(55vw,calc(100vw - 165px))}
   .tools{gap:5px}
   .domain{margin-inline:55px}
   .nameplates{font-size:16px}
@@ -235,7 +235,7 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><h1 class="visually-hidden">Ebdonometer</h1><img src="./assets/ebdonometer-logo.avif" alt="Ebdonometer" width="380" height="75"></div>
+    <div class="brand"><h1 class="visually-hidden">Ebdonometer</h1><img src="./assets/ebdonometer-logo-crisp.avif" alt="Ebdonometer" width="1100" height="217"></div>
     <nav class="tools" aria-label="Frame tools">
       <button type="button" class="tool" id="undo" title="Undo last action" aria-label="Undo last action" disabled><span class="tool-long">↶ Undo</span><span class="tool-short">↶</span></button>
       <button type="button" class="tool" id="reset" aria-label="New frame"><span class="tool-long">New frame</span><span class="tool-short">New</span></button>

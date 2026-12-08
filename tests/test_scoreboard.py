@@ -779,24 +779,26 @@ async def main():
   layout=await page.evaluate("""() => {
     const r=sel=>document.querySelector(sel).getBoundingClientRect();
     return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
-      header:r('.topbar').toJSON()}
+      header:r('.topbar').toJSON(),naturalWidth:document.querySelector('.brand img').naturalWidth}
   }""")
   check('128. Narrow phone keeps compact controls beside the logo',
         (layout['logo']['right']<=layout['tools']['left']+1,
          abs((layout['logo']['top']+layout['logo']['bottom'])/2-
              (layout['tools']['top']+layout['tools']['bottom'])/2)<10,
-         layout['tools']['right']<=layout['header']['right']+1),
-        (True,True,True),'layout')
+         layout['tools']['right']<=layout['header']['right']+1,
+         layout['logo']['width']>=205,layout['naturalWidth']==1100),
+        (True,True,True,True,True),'layout')
   await page.set_viewport_size({'width':320,'height':700})
   layout=await page.evaluate("""() => {
     const r=sel=>document.querySelector(sel).getBoundingClientRect();
     return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
-      header:r('.topbar').toJSON()}
+      header:r('.topbar').toJSON(),naturalWidth:document.querySelector('.brand img').naturalWidth}
   }""")
-  check('129. Small phone fits both logo and tools in one row',
+  check('129. Small phone keeps enlarged crisp logo and compact controls in one row',
         (layout['logo']['right']<=layout['tools']['left']+1,
-         layout['tools']['right']<=layout['header']['right']+1),
-        (True,True),'layout')
+         layout['tools']['right']<=layout['header']['right']+1,
+         layout['logo']['width']>=150,layout['naturalWidth']==1100),
+        (True,True,True,True),'layout')
   await page.set_viewport_size({'width':1366,'height':768})
   # tests at end where exceptions intentionally raised by corrupt legacy undo
   passed=sum(x['pass'] is True for x in results)
