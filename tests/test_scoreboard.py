@@ -780,6 +780,27 @@ async def main():
         await page.locator('link[rel="icon"]').get_attribute('href'),
         './icons/ebdonometer-v2-192.png','pwa')
 
+  # The dashed 3.5-point guide must be composited above the midpoint line.
+  await reset(page)
+  await page.evaluate("""() => window.__test.set({
+      scores:[65,1],reds:14,phase:'choice',striker:0
+    })""")
+  overlay=await page.evaluate("""() => {
+    const guide=document.querySelector('#guide-a');
+    const layer=guide.parentElement;
+    const marker=document.querySelector('#marker');
+    const track=document.querySelector('#track');
+    return {guideVisible:!guide.hidden,layerAboveMarker:
+       Number(getComputedStyle(layer).zIndex)>Number(getComputedStyle(marker).zIndex),
+       opaqueDashes:getComputedStyle(guide).backgroundImage.includes('rgb(0, 0, 0)'),
+       layerOnTrack:Math.abs(layer.getBoundingClientRect().left-track.getBoundingClientRect().left)<1,
+       layerWidth:Math.abs(layer.getBoundingClientRect().width-track.getBoundingClientRect().width)<1}
+  }""")
+  check('132. Pending colour guide overlays midpoint with opaque black dashes',
+        (overlay['guideVisible'],overlay['layerAboveMarker'],
+         overlay['opaqueDashes'],overlay['layerOnTrack'],overlay['layerWidth']),
+        (True,True,True,True,True),'layout')
+
   # Responsive identity: logo and tools remain in the same header row,
   # including on a narrow phone; action buttons remain reachable.
   await page.set_viewport_size({'width':1366,'height':768})

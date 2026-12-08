@@ -55,7 +55,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .fill.a{left:0;background:var(--a);box-shadow:inset 0 2px 0 #ffffff40}
 .fill.b{right:0;background:var(--b);box-shadow:inset 0 2px 0 #ffffff40}
 /* Exclusive next colour: face value shown, but not yet banked. */
-.guide{position:absolute;top:0;bottom:0;border-left:2px dashed currentColor;pointer-events:none;z-index:1}
+.guide-layer{position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--bar-width);height:64px;overflow:hidden;pointer-events:none;z-index:4}
+.guide{position:absolute;top:0;bottom:0;width:3px;background:repeating-linear-gradient(to bottom,currentColor 0 8px,#000 8px 13px);pointer-events:none}
 .guide.a{color:var(--a)}
 .guide.b{color:var(--b)}
 .marker{position:absolute;left:50%;top:-16px;height:128px;border-left:2px solid var(--accent);z-index:2;filter:drop-shadow(0 0 3px #d5fa5860);pointer-events:none}
@@ -253,10 +254,12 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
           <div class="track" id="track">
             <div class="fill a" id="fill-a"></div>
             <div class="fill b" id="fill-b"></div>
+          </div>
+          <div class="marker a" id="marker" title="Exact midpoint of the maximum possible frame total"></div>
+          <div class="guide-layer" aria-hidden="true">
             <div class="guide a" id="guide-a" hidden></div>
             <div class="guide b" id="guide-b" hidden></div>
           </div>
-          <div class="marker a" id="marker" title="Exact midpoint of the maximum possible frame total"></div>
           <div class="score a active" id="score-panel-a">
             <span class="identity">A</span><strong id="score-a">0</strong>
           </div>
