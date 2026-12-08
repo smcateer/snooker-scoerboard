@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080e12">
+<meta name="application-name" content="Snooker Scoreboard">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>Snooker scoreboard</title>
 <style>
 :root {
@@ -47,6 +51,10 @@ h1{font-size:20px;line-height:1.1;letter-spacing:.15em;font-weight:850;text-tran
 .fill{position:absolute;top:0;bottom:0;transition:width .18s ease}
 .fill.a{left:0;background:var(--a);box-shadow:inset 0 2px 0 #ffffff40}
 .fill.b{right:0;background:var(--b);box-shadow:inset 0 2px 0 #ffffff40}
+/* Exclusive next colour: face value shown, but not yet banked. */
+.provisional{position:absolute;top:0;bottom:0;opacity:.42;transition:width .18s ease;pointer-events:none}
+.provisional.a{background:var(--a)}
+.provisional.b{background:var(--b)}
 .marker{position:absolute;left:50%;top:-16px;height:128px;border-left:2px solid var(--accent);z-index:2;filter:drop-shadow(0 0 3px #d5fa5860);pointer-events:none}
 .marker::after{content:"";position:absolute;bottom:5px;width:14px;height:16px;background:var(--accent);clip-path:polygon(0 50%,100% 0,100% 100%)}
 .marker.a::after{left:-22px}
@@ -237,6 +245,8 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
           <div class="track" id="track">
             <div class="fill a" id="fill-a"></div>
             <div class="fill b" id="fill-b"></div>
+            <div class="provisional a" id="provisional-a" hidden></div>
+            <div class="provisional b" id="provisional-b" hidden></div>
           </div>
           <div class="marker a" id="marker" title="Exact midpoint of the maximum possible frame total"></div>
           <div class="score a active" id="score-panel-a">
@@ -516,11 +526,20 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
     $('domain').style.setProperty('--bar-width',fraction+'%');
     $('domain').style.setProperty('--bar-half',fraction/2+'%');
     const share=Math.max(s.total,1);
-    // Scored points fill from opposite ends. Pending colour points remain
-    // unfilled until they are actually potted.
+    // Solid scores fill from the ends. When a red is potted, its following
+    // colour is an exclusive, provisional opportunity for the striker.
+    // The centre line and numerical gaps remain based on s.total/2.
     const pctA=s.a/share,pctB=s.b/share;
     $('fill-a').style.width=(pctA*100)+'%';
     $('fill-b').style.width=(pctB*100)+'%';
+    const pending=state.phase==='choice'&&s.edge>0;
+    const pendingWidth=s.edge/share*100;
+    $('provisional-a').hidden=!(pending&&state.striker===0);
+    $('provisional-b').hidden=!(pending&&state.striker===1);
+    $('provisional-a').style.left=pctA*100+'%';
+    $('provisional-a').style.width=(pending&&state.striker===0?pendingWidth:0)+'%';
+    $('provisional-b').style.right=pctB*100+'%';
+    $('provisional-b').style.width=(pending&&state.striker===1?pendingWidth:0)+'%';
     $('score-panel-a').classList.toggle('active',state.striker===0&&!state.done);
     $('score-panel-b').classList.toggle('active',state.striker===1&&!state.done);
     $('marker').classList.toggle('a',state.striker===0);$('marker').classList.toggle('b',state.striker===1);

@@ -21,7 +21,7 @@ hook = '''
   window.__test = {
     reset:()=>{state=newState();undoStack=[];mode='normal';render()},
     set:(patch)=>{state=Object.assign(newState(),clone(patch));mode='normal';render()},
-    get:()=>({state:clone(state),balance:balance(),mode,buttons:[...document.querySelectorAll('#balls button')].map(b=>b.className),target:String(Math.floor(balance().total/2)+1),win:{a:document.querySelector('#target-a').textContent,b:document.querySelector('#target-b').textContent,markerX:document.querySelector('#marker').getBoundingClientRect().left,domainCenter:(document.querySelector('#domain').getBoundingClientRect().left+document.querySelector('#domain').getBoundingClientRect().right)/2,numberCenter:(document.querySelector('#target-number').getBoundingClientRect().left+document.querySelector('#target-number').getBoundingClientRect().right)/2,provisionalCount:document.querySelectorAll('.hatch').length}}),
+    get:()=>({state:clone(state),balance:balance(),mode,buttons:[...document.querySelectorAll('#balls button')].map(b=>b.className),target:String(Math.floor(balance().total/2)+1),win:{a:document.querySelector('#target-a').textContent,b:document.querySelector('#target-b').textContent,markerX:document.querySelector('#marker').getBoundingClientRect().left,domainCenter:(document.querySelector('#domain').getBoundingClientRect().left+document.querySelector('#domain').getBoundingClientRect().right)/2,numberCenter:(document.querySelector('#target-number').getBoundingClientRect().left+document.querySelector('#target-number').getBoundingClientRect().right)/2,provisionalCount:document.querySelectorAll('.provisional').length,pendingA:{hidden:document.querySelector('#provisional-a').hidden,width:parseFloat(document.querySelector('#provisional-a').style.width),opacity:getComputedStyle(document.querySelector('#provisional-a')).opacity},pendingB:{hidden:document.querySelector('#provisional-b').hidden,width:parseFloat(document.querySelector('#provisional-b').style.width),opacity:getComputedStyle(document.querySelector('#provisional-b')).opacity}}}),
     oldUndo:()=>{const old=clone(state);delete old.names;undoStack.push(old);render()},
   };
   render();
@@ -648,12 +648,14 @@ async def main():
   s=await state(page)
   check('104. Fresh frame has two half-point gaps',
         (s['win']['a'],s['win']['b'],s['win']['provisionalCount']),
-        ('73.5','73.5',0),'midpoint')
+        ('73.5','73.5',2),'midpoint')
   await clicks(page,'.ball-button.red')
   s=await state(page)
-  check('105. Red leaves the pending black unshaded',
-        (s['state']['scores'],s['balance']['edge'],s['win']['a'],s['win']['b'],s['win']['provisionalCount']),
-        ([1,0],7,'72.5','73.5',0),'midpoint')
+  check('105. Red gives striker a visible full-value provisional black',
+        (s['state']['scores'],s['balance']['edge'],s['win']['a'],s['win']['b'],
+         s['win']['provisionalCount'],s['win']['pendingA']['hidden'],
+         round(s['win']['pendingA']['width'],4),s['win']['pendingA']['opacity'],s['win']['pendingB']['hidden']),
+        ([1,0],7,'72.5','73.5',2,False,round(700/147,4),'0.42',True),'midpoint')
   await clicks(page,'.ball-button.black')
   s=await state(page)
   check('106. Black scores eight total and keeps midpoint 73.5',
@@ -687,9 +689,9 @@ async def main():
         (s['win']['a'],s['win']['b']),('10','57'),'midpoint')
   await clicks(page,'.ball-button.red')
   s=await state(page)
-  check('113. After red: line remains centred, pending still unshaded',
-        (s['win']['a'],s['win']['b'],s['win']['provisionalCount']),
-        ('9','57',0),'midpoint')
+  check('113. After red: gaps unchanged and only striker gets shading',
+        (s['win']['a'],s['win']['b'],s['win']['pendingA']['hidden'],s['win']['pendingB']['hidden']),
+        ('9','57',False,True),'midpoint')
   await reset(page,reds=5,phase='reds',scores=[72,19],striker=0)
   await clicks(page,'.ball-button.red')
   s=await state(page)
@@ -731,6 +733,34 @@ async def main():
   check('121. Reset midpoint geometry remains fixed',
         (round(s['win']['markerX']-s['win']['domainCenter'],1),round(s['win']['numberCenter']-s['win']['domainCenter'],1)),
         (0.0,0.0),'midpoint')
+
+  await reset(page)
+  await clicks(page,'.ball-button.red','#miss')
+  s=await state(page)
+  check('122. Miss discards provisional colour area',
+        (s['win']['pendingA']['hidden'],s['win']['pendingB']['hidden']),
+        (True,True),'provisional')
+  await reset(page)
+  await clicks(page,'#miss','.ball-button.red')
+  s=await state(page)
+  check('123. Provisional full seven is on the right for John',
+        (s['win']['pendingA']['hidden'],s['win']['pendingB']['hidden'],round(s['win']['pendingB']['width'],4)),
+        (True,False,round(700/147,4)),'provisional')
+  await clicks(page,'.ball-button.black')
+  s=await state(page)
+  check('124. Pot turns provisional into solid score',
+        (s['state']['scores'],s['win']['pendingB']['hidden'],s['win']['a'],s['win']['b']),
+        ([0,8],True,'73.5','65.5'),'provisional')
+  manifest=json.loads((ROOT/'manifest.webmanifest').read_text())
+  icon_sizes=sorted((int.from_bytes((ROOT/icon['src'].lstrip('./')).read_bytes()[16:20],'big'),
+                     int.from_bytes((ROOT/icon['src'].lstrip('./')).read_bytes()[20:24],'big'))
+                    for icon in manifest['icons'])
+  check('125. Android PWA manifest contains required identity and icon sizes',
+        (manifest['name'],manifest['start_url'],manifest['scope'],manifest['display'],icon_sizes),
+        ('Snooker Scoreboard','./scorecard.html','./','standalone',[(192,192),(512,512)]),'pwa')
+  check('126. Scorecard links to same-scope web app manifest',
+        await page.locator('link[rel="manifest"]').get_attribute('href'),
+        './manifest.webmanifest','pwa')
 
   # tests at end where exceptions intentionally raised by corrupt legacy undo
   passed=sum(x['pass'] is True for x in results)

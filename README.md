@@ -6,7 +6,7 @@ A compact, stateful scoreboard for a game of snooker. Rather than showing just t
 
 ## Design
 
-The lime line remains **dead centre** at all times. The two colour-coded numbers flanking it show each player's exact signed gap from half the maximum possible frame total (including any unscored colour opportunity); half-point values are preserved. Only banked points are filled in from the two ends. There is no provisional shaded or hatched area, and no moving win line. Each player's points fill in from opposite ends; the unclaimed portion is black. The bar adjusts when points become unavailable. An arrow identifies the player at the table.
+The lime line remains **dead centre** at all times. The two colour-coded numbers flanking it show each player's exact signed gap from half the maximum possible frame total (including any unscored colour opportunity); half-point values are preserved. Only banked points are filled in from the two ends. A translucent segment in the striker's own colour shows the full seven-point black opportunity after a red (or the highest available colour if black is unavailable); it becomes solid when potted and disappears when missed. The line itself never moves. Each player's points fill in from opposite ends; the unclaimed portion is black. The bar adjusts when points become unavailable. An arrow identifies the player at the table.
 
 The UI uses contextual buttons (ball colours, Miss, Foul), with name editing, manual corrections and history in menus. Break, reds remaining and any free-ball state are shown without explanatory clutter. Frame and Undo state persist in browser localStorage.
 
@@ -16,16 +16,23 @@ This project is **vibe coded**. The initial proof of concept was built with GitH
 
 The author defined the goals, evaluated the interface and commissioned the fixes; AI generated much of the implementation **and the tests**. They are useful regression checks, not independent rules certification. The project is a scoring aid, not referee-grade software.
 
+## Install on Android
+
+The site now includes a [web app manifest](manifest.webmanifest) and 192/512-pixel application icons. In Android Chrome, open the [scoreboard](https://smcateer.github.io/snooker-scoerboard/scorecard.html), then use **⋮ → Add to Home screen → Install app** (wording varies). It launches in standalone display mode. A service worker is not needed for installation; this app continues to require internet access on first load, and keeps existing browser-local score persistence.
+
 ## Files
 
 ```text
 scorecard.html                    Complete self-contained HTML/CSS/JavaScript app
+manifest.webmanifest              PWA install manifest
+icons/icon-192.png                Android app icon (192×192)
+icons/icon-512.png                Android app icon (512×512)
 index.html                        Redirect from the site root to scorecard.html
 .nojekyll                         Disable Jekyll for this static site
 requirements-dev.txt             Pinned Python/Playwright test dependencies
 .devcontainer/devcontainer.json  VS Code development-container environment
 .github/workflows/tests.yml      GitHub Actions browser regression tests
-tests/test_scoreboard.py         Browser integration tests (121 scenarios)
+tests/test_scoreboard.py         Browser integration tests (126 scenarios)
 ```
 
 ## Running the scoreboard
