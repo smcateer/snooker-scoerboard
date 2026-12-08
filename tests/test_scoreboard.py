@@ -797,7 +797,7 @@ async def main():
         (layout['logo']['right']<=layout['tools']['left']+1,
          layout['tools']['right']<=layout['header']['right']+1),
         (True,True),'layout')
-  await page.set_viewport_size({'width':1366,'height':768'})
+  await page.set_viewport_size({'width':1366,'height':768})
   # tests at end where exceptions intentionally raised by corrupt legacy undo
   passed=sum(x['pass'] is True for x in results)
   failed=sum(x['pass'] is False for x in results)
