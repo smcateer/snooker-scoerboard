@@ -31,8 +31,8 @@ html = html.replace(anchor, hook)
 # Tests render an in-memory about:blank document; relative image paths cannot
 # load there. Embed the actual committed AVIF so image decoding and dimensions
 # are tested rather than falsely reporting naturalWidth=0.
-logo_path = ROOT / 'assets' / 'ebdonometer-logo-crisp.avif'
-logo_src = 'src="./assets/ebdonometer-logo-crisp.avif"'
+logo_path = ROOT / 'assets' / 'ebdonometer-logo-cartoon.avif'
+logo_src = 'src="./assets/ebdonometer-logo-cartoon.avif"'
 assert logo_path.is_file() and html.count(logo_src) == 1
 html = html.replace(logo_src, 'src="data:image/avif;base64,' +
                     base64.b64encode(logo_path.read_bytes()).decode('ascii') + '"')
