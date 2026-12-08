@@ -1,10 +1,13 @@
-# Snooker scoreboard
+# Ebdonometer
 
 A compact, stateful scoreboard for a game of snooker. Rather than showing just two totals, it shows the **balance of the frame**: who is at the table, what can still be scored, and when one player has moved beyond the other's reach.
 
 **[Open the scoreboard](https://smcateer.github.io/snooker-scoerboard/scorecard.html)** · [Site root](https://smcateer.github.io/snooker-scoerboard/)
 
 ## Design
+
+The header uses the Ebdonometer cue-ball logo and stays side by side with the frame controls even on narrow phone screens. The logo is stored as a small transparent AVIF asset.
+
 
 The lime line remains **dead centre** at all times. The two colour-coded numbers flanking it show each player's exact signed gap from half the maximum possible frame total (including any unscored colour opportunity); half-point values are preserved. Only banked points are filled in from the two ends. A dashed line in the striker's colour appears 3.5 points beyond their current scored fill after potting a red. It disappears when the next colour is resolved. The centre line remains fixed, and there is no provisional shaded block. Each player's points fill in from opposite ends; the unclaimed portion is black. The bar adjusts when points become unavailable. An arrow identifies the player at the table.
 

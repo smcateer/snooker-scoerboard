@@ -1,7 +1,7 @@
 {
   "id": "./scorecard.html",
-  "name": "Snooker Scoreboard",
-  "short_name": "Snooker",
+  "name": "Ebdonometer",
+  "short_name": "Ebdonometer",
   "description": "A compact live snooker frame scoreboard.",
   "start_url": "./scorecard.html",
   "scope": "./",

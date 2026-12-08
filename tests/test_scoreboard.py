@@ -757,33 +757,47 @@ async def main():
                     for icon in manifest['icons'])
   check('125. Android PWA manifest contains required identity and icon sizes',
         (manifest['name'],manifest['start_url'],manifest['scope'],manifest['display'],icon_sizes),
-        ('Snooker Scoreboard','./scorecard.html','./','standalone',[(192,192),(512,512)]),'pwa')
+        ('Ebdonometer','./scorecard.html','./','standalone',[(192,192),(512,512)]),'pwa')
   check('126. Scorecard links to same-scope web app manifest',
         await page.locator('link[rel="manifest"]').get_attribute('href'),
         './manifest.webmanifest','pwa')
 
-  # Title and tools share a row on wide screens; tools move below the
-  # headline on narrow Android-style viewports without obscuring the bar.
+  # Responsive identity: logo and tools remain in the same header row,
+  # including on a narrow phone; action buttons remain reachable.
   await page.set_viewport_size({'width':1366,'height':768})
   layout=await page.evaluate("""() => {
-    const el=id=>document.querySelector(id).getBoundingClientRect();
-    return {brand:el('.brand').toJSON(),tools:el('.tools').toJSON(),header:el('.topbar').toJSON(),heading:document.querySelector('h1').textContent}
+    const r=sel=>document.querySelector(sel).getBoundingClientRect();
+    return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
+      header:r('.topbar').toJSON(),name:document.querySelector('h1').textContent.trim()}
   }""")
-  check('127. Wide header places scorecard title left and tools right',
-        (layout['heading'],layout['brand']['right']<=layout['tools']['left']+1,
-         abs((layout['brand']['top']+layout['brand']['bottom'])/2-(layout['tools']['top']+layout['tools']['bottom'])/2)<15),
-        ('Snooker Scorecard',True,True),'layout')
+  check('127. Desktop shows the Ebdonometer logo left of tools',
+        (layout['name'],layout['logo']['right']<layout['tools']['left'],
+         abs((layout['logo']['top']+layout['logo']['bottom'])/2-
+             (layout['tools']['top']+layout['tools']['bottom'])/2)<10),
+        ('Ebdonometer',True,True),'layout')
   await page.set_viewport_size({'width':390,'height':844})
   layout=await page.evaluate("""() => {
-    const el=id=>document.querySelector(id).getBoundingClientRect();
-    return {brand:el('.brand').toJSON(),tools:el('.tools').toJSON(),header:el('.topbar').toJSON()}
+    const r=sel=>document.querySelector(sel).getBoundingClientRect();
+    return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
+      header:r('.topbar').toJSON()}
   }""")
-  check('128. Narrow header keeps tools below heading and right aligned',
-        (layout['tools']['top']>=layout['brand']['bottom']-1,
-         abs(layout['tools']['right']-layout['header']['right'])<=1),
+  check('128. Narrow phone keeps compact controls beside the logo',
+        (layout['logo']['right']<=layout['tools']['left']+1,
+         abs((layout['logo']['top']+layout['logo']['bottom'])/2-
+             (layout['tools']['top']+layout['tools']['bottom'])/2)<10,
+         layout['tools']['right']<=layout['header']['right']+1),
+        (True,True,True),'layout')
+  await page.set_viewport_size({'width':320,'height':700})
+  layout=await page.evaluate("""() => {
+    const r=sel=>document.querySelector(sel).getBoundingClientRect();
+    return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
+      header:r('.topbar').toJSON()}
+  }""")
+  check('129. Small phone fits both logo and tools in one row',
+        (layout['logo']['right']<=layout['tools']['left']+1,
+         layout['tools']['right']<=layout['header']['right']+1),
         (True,True),'layout')
-  await page.set_viewport_size({'width':1366,'height':768})
-
+  await page.set_viewport_size({'width':1366,'height':768'})
   # tests at end where exceptions intentionally raised by corrupt legacy undo
   passed=sum(x['pass'] is True for x in results)
   failed=sum(x['pass'] is False for x in results)
