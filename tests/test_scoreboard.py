@@ -6,6 +6,7 @@ Requires: pip install -r requirements-dev.txt && python -m playwright install ch
 A test-only JS hook is injected into an in-memory HTML copy.
 """
 import asyncio
+import base64
 import json
 from pathlib import Path
 from playwright.async_api import async_playwright
@@ -27,6 +28,14 @@ hook = '''
   render();
 })();'''
 html = html.replace(anchor, hook)
+# Tests render an in-memory about:blank document; relative image paths cannot
+# load there. Embed the actual committed AVIF so image decoding and dimensions
+# are tested rather than falsely reporting naturalWidth=0.
+logo_path = ROOT / 'assets' / 'ebdonometer-logo-crisp.avif'
+logo_src = 'src="./assets/ebdonometer-logo-crisp.avif"'
+assert logo_path.is_file() and html.count(logo_src) == 1
+html = html.replace(logo_src, 'src="data:image/avif;base64,' +
+                    base64.b64encode(logo_path.read_bytes()).decode('ascii') + '"')
 
 results=[]
 def check(name, observed, expected, category='scoring', note=''):
