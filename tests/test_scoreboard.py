@@ -21,7 +21,7 @@ hook = '''
   window.__test = {
     reset:()=>{state=newState();undoStack=[];mode='normal';render()},
     set:(patch)=>{state=Object.assign(newState(),clone(patch));mode='normal';render()},
-    get:()=>({state:clone(state),balance:balance(),mode,buttons:[...document.querySelectorAll('#balls button')].map(b=>b.className),target:String(Math.floor(balance().total/2)+1),win:{a:document.querySelector('#target-a').textContent,b:document.querySelector('#target-b').textContent,markerX:document.querySelector('#marker').getBoundingClientRect().left,domainCenter:(document.querySelector('#domain').getBoundingClientRect().left+document.querySelector('#domain').getBoundingClientRect().right)/2,numberCenter:(document.querySelector('#target-number').getBoundingClientRect().left+document.querySelector('#target-number').getBoundingClientRect().right)/2,provisionalCount:document.querySelectorAll('.provisional').length,pendingA:{hidden:document.querySelector('#provisional-a').hidden,width:parseFloat(document.querySelector('#provisional-a').style.width),opacity:getComputedStyle(document.querySelector('#provisional-a')).opacity},pendingB:{hidden:document.querySelector('#provisional-b').hidden,width:parseFloat(document.querySelector('#provisional-b').style.width),opacity:getComputedStyle(document.querySelector('#provisional-b')).opacity}}}),
+    get:()=>({state:clone(state),balance:balance(),mode,buttons:[...document.querySelectorAll('#balls button')].map(b=>b.className),target:String(Math.floor(balance().total/2)+1),win:{a:document.querySelector('#target-a').textContent,b:document.querySelector('#target-b').textContent,markerX:document.querySelector('#marker').getBoundingClientRect().left,domainCenter:(document.querySelector('#domain').getBoundingClientRect().left+document.querySelector('#domain').getBoundingClientRect().right)/2,numberCenter:(document.querySelector('#target-number').getBoundingClientRect().left+document.querySelector('#target-number').getBoundingClientRect().right)/2,guideCount:document.querySelectorAll('.guide').length,guideA:{hidden:document.querySelector('#guide-a').hidden,left:parseFloat(document.querySelector('#guide-a').style.left)},guideB:{hidden:document.querySelector('#guide-b').hidden,right:parseFloat(document.querySelector('#guide-b').style.right)}}}),
     oldUndo:()=>{const old=clone(state);delete old.names;undoStack.push(old);render()},
   };
   render();
@@ -647,15 +647,15 @@ async def main():
   await reset(page)
   s=await state(page)
   check('104. Fresh frame has two half-point gaps',
-        (s['win']['a'],s['win']['b'],s['win']['provisionalCount']),
+        (s['win']['a'],s['win']['b'],s['win']['guideCount']),
         ('73.5','73.5',2),'midpoint')
   await clicks(page,'.ball-button.red')
   s=await state(page)
-  check('105. Red gives striker a visible full-value provisional black',
+  check('105. Red adds dashed guide 3.5 points beyond score',
         (s['state']['scores'],s['balance']['edge'],s['win']['a'],s['win']['b'],
-         s['win']['provisionalCount'],s['win']['pendingA']['hidden'],
-         round(s['win']['pendingA']['width'],4),s['win']['pendingA']['opacity'],s['win']['pendingB']['hidden']),
-        ([1,0],7,'72.5','73.5',2,False,round(700/147,4),'0.42',True),'midpoint')
+         s['win']['guideCount'],s['win']['guideA']['hidden'],
+         round(s['win']['guideA']['left'],4),s['win']['guideB']['hidden']),
+        ([1,0],7,'72.5','73.5',2,False,round(450/147,4),True),'midpoint')
   await clicks(page,'.ball-button.black')
   s=await state(page)
   check('106. Black scores eight total and keeps midpoint 73.5',
@@ -689,8 +689,8 @@ async def main():
         (s['win']['a'],s['win']['b']),('10','57'),'midpoint')
   await clicks(page,'.ball-button.red')
   s=await state(page)
-  check('113. After red: gaps unchanged and only striker gets shading',
-        (s['win']['a'],s['win']['b'],s['win']['pendingA']['hidden'],s['win']['pendingB']['hidden']),
+  check('113. After red: gaps unchanged and only striker gets guide',
+        (s['win']['a'],s['win']['b'],s['win']['guideA']['hidden'],s['win']['guideB']['hidden']),
         ('9','57',False,True),'midpoint')
   await reset(page,reds=5,phase='reds',scores=[72,19],striker=0)
   await clicks(page,'.ball-button.red')
@@ -737,19 +737,19 @@ async def main():
   await reset(page)
   await clicks(page,'.ball-button.red','#miss')
   s=await state(page)
-  check('122. Miss discards provisional colour area',
-        (s['win']['pendingA']['hidden'],s['win']['pendingB']['hidden']),
+  check('122. Miss removes dashed 3.5-point guide',
+        (s['win']['guideA']['hidden'],s['win']['guideB']['hidden']),
         (True,True),'provisional')
   await reset(page)
   await clicks(page,'#miss','.ball-button.red')
   s=await state(page)
-  check('123. Provisional full seven is on the right for John',
-        (s['win']['pendingA']['hidden'],s['win']['pendingB']['hidden'],round(s['win']['pendingB']['width'],4)),
-        (True,False,round(700/147,4)),'provisional')
+  check('123. Dashed 3.5-point guide mirrors for John',
+        (s['win']['guideA']['hidden'],s['win']['guideB']['hidden'],round(s['win']['guideB']['right'],4)),
+        (True,False,round(450/147,4)),'provisional')
   await clicks(page,'.ball-button.black')
   s=await state(page)
-  check('124. Pot turns provisional into solid score',
-        (s['state']['scores'],s['win']['pendingB']['hidden'],s['win']['a'],s['win']['b']),
+  check('124. Pot removes guide and adds the scored black',
+        (s['state']['scores'],s['win']['guideB']['hidden'],s['win']['a'],s['win']['b']),
         ([0,8],True,'73.5','65.5'),'provisional')
   manifest=json.loads((ROOT/'manifest.webmanifest').read_text())
   icon_sizes=sorted((int.from_bytes((ROOT/icon['src'].lstrip('./')).read_bytes()[16:20],'big'),
