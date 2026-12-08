@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>Snooker scoreboard</title>
+<title>Snooker Scorecard</title>
 <style>
 :root {
   color-scheme:dark;
@@ -37,9 +37,14 @@ button:disabled{cursor:default;opacity:.3}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 [hidden]{display:none!important}
 .app{width:min(1320px,100%);height:100svh;min-height:0;margin:auto;padding:18px 24px 20px;display:flex;flex-direction:column;gap:16px}
-.topbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:43px}
-h1{font-size:20px;line-height:1.1;letter-spacing:.15em;font-weight:850;text-transform:uppercase;margin:0}
-.tools{display:flex;align-items:center;gap:9px}
+.topbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:56px}
+.brand{display:flex;align-items:center;flex:1;min-width:0;gap:0}
+.brand::after{content:"";height:2px;flex:1;min-width:12px;background:linear-gradient(90deg,#40e5e6a0,#40e5e600)}
+h1{position:relative;flex:none;font-size:clamp(17px,2vw,23px);line-height:1.1;letter-spacing:.09em;font-weight:850;text-transform:uppercase;margin:0;padding:10px 20px 10px 22px;isolation:isolate;white-space:nowrap}
+h1::before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#10232a,#142e37);border:1px solid #54d7dc;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);z-index:-1}
+h1 .brand-light{color:var(--ink)} 
+h1 .brand-accent{color:#67dce1}
+.tools{display:flex;align-items:center;gap:9px;flex:none}
 .tool{border:1px solid #304b56;background:#15252c;color:#e2eff1;min-height:39px;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:750}
 .tool:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .tool.icon{font-size:21px;min-width:41px;padding:2px 10px;line-height:1}
@@ -154,9 +159,12 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
 }
 @media(max-width:640px){
   .app{padding:10px;gap:10px}
-  .topbar{min-height:40px;flex-wrap:wrap;row-gap:7px}
-  .tools{margin-left:auto}
-  h1{font-size:17px;letter-spacing:.11em}
+  .topbar{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .brand{width:100%}
+  .brand::before{content:"";height:2px;flex:1;min-width:12px;background:linear-gradient(90deg,#40e5e600,#40e5e6a0)}
+  .brand::after{background:linear-gradient(90deg,#40e5e6a0,#40e5e600)}
+  .tools{margin-left:auto;justify-content:flex-end}
+  h1{font-size:clamp(15px,4.5vw,19px);letter-spacing:.06em;padding:9px 16px 9px 18px}
   .tool{min-height:36px;padding:6px 9px;font-size:12px}
   .tool.icon{min-width:36px}
   .tools{gap:6px}
@@ -227,7 +235,7 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
 <body>
 <div class="app">
   <header class="topbar">
-    <h1>Snooker scoreboard</h1>
+    <div class="brand"><h1><span class="brand-light">Snooker</span> <span class="brand-accent">Scorecard</span></h1></div>
     <nav class="tools" aria-label="Frame tools">
       <button type="button" class="tool" id="undo" title="Undo last action" disabled>↶ Undo</button>
       <button type="button" class="tool" id="reset">New frame</button>

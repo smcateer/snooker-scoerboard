@@ -762,6 +762,28 @@ async def main():
         await page.locator('link[rel="manifest"]').get_attribute('href'),
         './manifest.webmanifest','pwa')
 
+  # Title and tools share a row on wide screens; tools move below the
+  # headline on narrow Android-style viewports without obscuring the bar.
+  await page.set_viewport_size({'width':1366,'height':768})
+  layout=await page.evaluate("""() => {
+    const el=id=>document.querySelector(id).getBoundingClientRect();
+    return {brand:el('.brand').toJSON(),tools:el('.tools').toJSON(),header:el('.topbar').toJSON(),heading:document.querySelector('h1').textContent}
+  }""")
+  check('127. Wide header places scorecard title left and tools right',
+        (layout['heading'],layout['brand']['right']<=layout['tools']['left']+1,
+         abs((layout['brand']['top']+layout['brand']['bottom'])/2-(layout['tools']['top']+layout['tools']['bottom'])/2)<15),
+        ('Snooker Scorecard',True,True),'layout')
+  await page.set_viewport_size({'width':390,'height':844})
+  layout=await page.evaluate("""() => {
+    const el=id=>document.querySelector(id).getBoundingClientRect();
+    return {brand:el('.brand').toJSON(),tools:el('.tools').toJSON(),header:el('.topbar').toJSON()}
+  }""")
+  check('128. Narrow header keeps tools below heading and right aligned',
+        (layout['tools']['top']>=layout['brand']['bottom']-1,
+         abs(layout['tools']['right']-layout['header']['right'])<=1),
+        (True,True),'layout')
+  await page.set_viewport_size({'width':1366,'height':768})
+
   # tests at end where exceptions intentionally raised by corrupt legacy undo
   passed=sum(x['pass'] is True for x in results)
   failed=sum(x['pass'] is False for x in results)
