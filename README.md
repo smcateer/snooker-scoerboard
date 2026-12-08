@@ -21,15 +21,16 @@ The author defined the goals, evaluated the interface and commissioned the fixes
 
 ## Install on Android
 
-The site now includes a [web app manifest](manifest.webmanifest) and 192/512-pixel application icons. In Android Chrome, open the [scoreboard](https://smcateer.github.io/snooker-scoerboard/scorecard.html), then use **⋮ → Add to Home screen → Install app** (wording varies). It launches in standalone display mode. A service worker is not needed for installation; this app continues to require internet access on first load, and keeps existing browser-local score persistence.
+The site now includes a [web app manifest](manifest.json) and 192/512-pixel application icons. In Android Chrome, open the [scoreboard](https://smcateer.github.io/snooker-scoerboard/scorecard.html), then use **⋮ → Add to Home screen → Install app** (wording varies). It launches in standalone display mode. Chrome treats installed icon URLs as immutable; the versioned icon filenames ensure a fresh installation fetches the updated art. If the app is already installed, uninstall the existing app (clearing website data alone does not uninstall the WebAPK) before reinstalling. A service worker is not needed for installation; this app continues to require internet access on first load, and keeps existing browser-local score persistence.
 
 ## Files
 
 ```text
 scorecard.html                    Complete self-contained HTML/CSS/JavaScript app
-manifest.webmanifest              PWA install manifest
-icons/icon-192.png                Android app icon (192×192)
-icons/icon-512.png                Android app icon (512×512)
+manifest.json                     Android/Chrome PWA install manifest
+icons/ebdonometer-v2-192.png      Android Ebdonometer launcher icon (192×192)
+icons/ebdonometer-v2-512.png      Android Ebdonometer launcher icon (512×512)
+icons/ebdonometer-v2-maskable-512.png  Android adaptive launcher icon (512×512)
 index.html                        Redirect from the site root to scorecard.html
 .nojekyll                         Disable Jekyll for this static site
 requirements-dev.txt             Pinned Python/Playwright test dependencies

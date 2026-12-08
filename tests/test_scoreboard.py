@@ -760,16 +760,25 @@ async def main():
   check('124. Pot removes guide and adds the scored black',
         (s['state']['scores'],s['win']['guideB']['hidden'],s['win']['a'],s['win']['b']),
         ([0,8],True,'73.5','65.5'),'provisional')
-  manifest=json.loads((ROOT/'manifest.webmanifest').read_text())
+  manifest=json.loads((ROOT/'manifest.json').read_text())
   icon_sizes=sorted((int.from_bytes((ROOT/icon['src'].lstrip('./')).read_bytes()[16:20],'big'),
                      int.from_bytes((ROOT/icon['src'].lstrip('./')).read_bytes()[20:24],'big'))
                     for icon in manifest['icons'])
   check('125. Android PWA manifest contains required identity and icon sizes',
         (manifest['name'],manifest['start_url'],manifest['scope'],manifest['display'],icon_sizes),
-        ('Ebdonometer','./scorecard.html','./','standalone',[(192,192),(512,512)]),'pwa')
+        ('Ebdonometer','./scorecard.html','./','standalone',[(192,192),(512,512),(512,512)]),'pwa')
   check('126. Scorecard links to same-scope web app manifest',
         await page.locator('link[rel="manifest"]').get_attribute('href'),
-        './manifest.webmanifest','pwa')
+        './manifest.json','pwa')
+
+  check('127. Install manifest has new unique icon paths and adaptive icon',
+        (len(set(icon['src'] for icon in manifest['icons'])),
+         [icon['purpose'] for icon in manifest['icons']],
+         all('v2-' in icon['src'] for icon in manifest['icons'])),
+        (3,['any','any','maskable'],True),'pwa')
+  check('128. Page favicon matches install manifest',
+        await page.locator('link[rel="icon"]').get_attribute('href'),
+        './icons/ebdonometer-v2-192.png','pwa')
 
   # Responsive identity: logo and tools remain in the same header row,
   # including on a narrow phone; action buttons remain reachable.
@@ -779,7 +788,7 @@ async def main():
     return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
       header:r('.topbar').toJSON(),name:document.querySelector('h1').textContent.trim()}
   }""")
-  check('127. Desktop shows the Ebdonometer logo left of tools',
+  check('129. Desktop shows the Ebdonometer logo left of tools',
         (layout['name'],layout['logo']['right']<layout['tools']['left'],
          abs((layout['logo']['top']+layout['logo']['bottom'])/2-
              (layout['tools']['top']+layout['tools']['bottom'])/2)<10),
@@ -790,7 +799,7 @@ async def main():
     return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
       header:r('.topbar').toJSON(),naturalWidth:document.querySelector('.brand img').naturalWidth}
   }""")
-  check('128. Narrow phone keeps compact controls beside the logo',
+  check('130. Narrow phone keeps compact controls beside the logo',
         (layout['logo']['right']<=layout['tools']['left']+1,
          abs((layout['logo']['top']+layout['logo']['bottom'])/2-
              (layout['tools']['top']+layout['tools']['bottom'])/2)<10,
@@ -803,7 +812,7 @@ async def main():
     return {logo:r('.brand img').toJSON(),tools:r('.tools').toJSON(),
       header:r('.topbar').toJSON(),naturalWidth:document.querySelector('.brand img').naturalWidth}
   }""")
-  check('129. Small phone keeps enlarged crisp logo and compact controls in one row',
+  check('131. Small phone keeps enlarged crisp logo and compact controls in one row',
         (layout['logo']['right']<=layout['tools']['left']+1,
          layout['tools']['right']<=layout['header']['right']+1,
          layout['logo']['width']>=150,layout['naturalWidth']==1100),
