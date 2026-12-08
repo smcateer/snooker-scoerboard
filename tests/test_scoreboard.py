@@ -801,6 +801,25 @@ async def main():
          overlay['opaqueDashes'],overlay['layerOnTrack'],overlay['layerWidth']),
         (True,True,True,True,True),'layout')
 
+  # At every responsive breakpoint the dashed guide is clipped exactly to
+  # the visible track, rather than inheriting the desktop 64px height.
+  for viewport,expected_height in [({'width':1366,'height':768},64),
+                                   ({'width':390,'height':844},48),
+                                   ({'width':320,'height':700},48),
+                                   ({'width':900,'height':650},50)]:
+    await page.set_viewport_size(viewport)
+    heights=await page.evaluate("""() => ({
+      track: document.querySelector('#track').getBoundingClientRect().height,
+      guide: document.querySelector('.guide-layer').getBoundingClientRect().height,
+      guideTop:document.querySelector('.guide-layer').getBoundingClientRect().top,
+      trackTop:document.querySelector('#track').getBoundingClientRect().top
+    })""")
+    check('133. Dashed guide stays within track at '+str(viewport['width'])+
+          'x'+str(viewport['height']),
+          (heights['track'],heights['guide'],heights['guideTop']==heights['trackTop']),
+          (expected_height,expected_height,True),'layout')
+  await page.set_viewport_size({'width':1366,'height':768})
+
   # Responsive identity: logo and tools remain in the same header row,
   # including on a narrow phone; action buttons remain reachable.
   await page.set_viewport_size({'width':1366,'height':768})

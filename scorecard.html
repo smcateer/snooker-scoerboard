@@ -49,13 +49,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .surface{background:radial-gradient(ellipse 80% 70% at 50% 35%,#182b35 0%,var(--surface) 76%);border:1px solid var(--edge);box-shadow:0 22px 90px #0003;border-radius:22px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .hero{flex:1;min-height:135px;display:flex;align-items:center;justify-content:center;padding:12px 24px 0}
 .stage{width:100%;max-width:1160px;height:173px;display:flex;align-items:center;position:relative}
-.domain{margin:0 132px;flex:1;height:68px;position:relative;min-width:0;--bar-width:100%;--bar-half:50%}
-.track{width:var(--bar-width);height:64px;background:#000;border:1px solid #375560;border-radius:8px;overflow:hidden;left:50%;top:0;transform:translateX(-50%);position:absolute;transition:width .18s ease}
+.domain{margin:0 132px;flex:1;height:68px;position:relative;min-width:0;--bar-width:100%;--bar-half:50%;--track-height:64px}
+.track{width:var(--bar-width);height:var(--track-height);background:#000;border:1px solid #375560;border-radius:8px;overflow:hidden;left:50%;top:0;transform:translateX(-50%);position:absolute;transition:width .18s ease}
 .fill{position:absolute;top:0;bottom:0;transition:width .18s ease}
 .fill.a{left:0;background:var(--a);box-shadow:inset 0 2px 0 #ffffff40}
 .fill.b{right:0;background:var(--b);box-shadow:inset 0 2px 0 #ffffff40}
 /* Exclusive next colour: face value shown, but not yet banked. */
-.guide-layer{position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--bar-width);height:64px;overflow:hidden;pointer-events:none;z-index:4}
+.guide-layer{position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--bar-width);height:var(--track-height);overflow:hidden;pointer-events:none;z-index:4}
 .guide{position:absolute;top:0;bottom:0;width:3px;background:repeating-linear-gradient(to bottom,currentColor 0 8px,#000 8px 13px);pointer-events:none}
 .guide.a{color:var(--a)}
 .guide.b{color:var(--b)}
@@ -170,8 +170,8 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
   .surface{border-radius:16px}
   .hero{min-height:106px;padding:0 10px}
   .stage{height:128px}
-  .domain{margin-inline:64px;height:52px}
-  .track{height:48px;border-radius:6px}
+  .domain{margin-inline:64px;height:52px;--track-height:48px}
+  .track{border-radius:6px}
   .target-number{top:-36px;font-size:13px;grid-template-columns:56px 56px;gap:13px}
   .marker{height:102px;top:-11px}
   .nameplates{top:57px;font-size:18px}
@@ -211,8 +211,7 @@ dialog h2{margin:0 0 18px;font-size:21px;line-height:1.1}
   .topbar{min-height:34px}
   .hero{min-height:108px}
   .stage{height:125px}
-  .domain{height:54px}
-  .track{height:50px}
+  .domain{height:54px;--track-height:50px}
   .target-number{top:-34px}
   .marker{top:-11px;height:102px}
   .nameplates{top:61px;font-size:19px}
